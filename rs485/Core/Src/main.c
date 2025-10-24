@@ -57,21 +57,27 @@ static void MX_USART3_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-uint8_t TxData[16];
-uint8_t RxData[16];
-int idx = 0;
-
-void sendData (uint8_t *data, uint16_t len)
+uint8_t TxData[64];
+uint8_t RxData[64];
+//int idx = 0;
+//
+void sendData (uint8_t *data)
 {
 	HAL_GPIO_WritePin(TX_EN_GPIO_Port, TX_EN_Pin, GPIO_PIN_SET);// Pull DE high to enable TX operation
 	//HAL_UART_Transmit(&huart3, data, strlen (data) , 1000);
-	HAL_UART_Transmit(&huart3, data, len , 1000);
+	HAL_UART_Transmit(&huart3, data, strlen(data) , 1000);
 	HAL_GPIO_WritePin(TX_EN_GPIO_Port, TX_EN_Pin, GPIO_PIN_RESET);// Pull RE Low to enable RX operation
 }
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
-	HAL_UARTEx_ReceiveToIdle_IT(&huart3, RxData, 16);
+	RxData[0] = 'S';
+	RxData[1] = 'l';
+	RxData[2] = 'a';
+	RxData[3] = 'v';
+	RxData[4] = 'e';
+	sendData(RxData);
+	HAL_UARTEx_ReceiveToIdle_IT(&huart3, RxData, 64);
 }
 /* USER CODE END 0 */
 
@@ -113,13 +119,13 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  int len;
+  //int len;
   while (1)
   {
-	  len = sprintf((char*)TxData, "Master %d\r\n", idx++);
-	  //sprintf(TxData, "Master %d", idx++);
-	  sendData (TxData, len);
-	  HAL_Delay(1000);
+//	  len = sprintf((char*)TxData, "Master %d\r\n", idx++);
+//	  //sprintf(TxData, "Master %d", idx++);
+//	  sendData (TxData, len);
+//	  HAL_Delay(1000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
